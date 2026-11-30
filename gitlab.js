@@ -1,7 +1,7 @@
 const version = 'v2';
 
+result = { empty: true, version };
 if (data === undefined) {
-    result = { empty: true, version };
     return;
 }
 
@@ -17,6 +17,9 @@ try {
 
     if (data.object_kind === 'merge_request') {
         const { action, title, url, iid } = data.object_attributes;
+        if (action === 'update') {
+            return;
+        }
         const mergeRequestId = `${projectName}!${iid}`;
         plain = `${user} (${username}) ${action} MR [${mergeRequestId}](${url}): "${title}"`;
     } else if (data.object_kind === 'note') {
