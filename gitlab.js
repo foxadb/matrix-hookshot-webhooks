@@ -15,13 +15,15 @@ try {
     const mergeRequest = data.merge_request;
     const ref = typeof data.ref === 'string' ? data.ref.split('/')[2] : undefined;
 
-    if (data.object_kind === 'merge_request') {
+    if (data.object_kind === 'issue' || data.object_kind === 'merge_request') {
         const { action, title, url, iid } = data.object_attributes;
         if (action === 'update') {
             return;
         }
-        const mergeRequestId = `${projectName}!${iid}`;
-        plain = `${user} (${username}) ${action} MR [${mergeRequestId}](${url}): "${title}"`;
+        const isIssue = data.object_kind === 'issue';
+        const objectType = isIssue ? 'issue' : 'MR';
+        const objectId = `${projectName}${isIssue ? '#' : '!'}${iid}`;
+        plain = `${user} (${username}) ${action} ${objectType} [${objectId}](${url}): "${title}"`;
     } else if (data.object_kind === 'note') {
         const note = data.object_attributes.note;
         const url = data.object_attributes.url;
