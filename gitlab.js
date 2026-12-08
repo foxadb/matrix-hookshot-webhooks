@@ -25,8 +25,10 @@ try {
         const objectId = `${projectName}${isIssue ? '#' : '!'}${iid}`;
         plain = `${user} (${username}) ${action} ${objectType} [${objectId}](${url}): "${title}"`;
     } else if (data.object_kind === 'note') {
-        const note = data.object_attributes.note;
-        const url = data.object_attributes.url;
+        const { action, note, url } = data.object_attributes;
+        if (action === 'update') {
+            return;
+        }
         if (mergeRequest) {
             const mergeRequestId = `${projectName}!${mergeRequest.iid}`;
             html = `${user} (${username}) commented MR <a href="${url}">${mergeRequestId}</a>: "${mergeRequest.title}"`;
